@@ -6,3 +6,4 @@ pipelines/projects/*.yaml
 *venv*
 secrets
 .evn
+**/secrets*.yaml
