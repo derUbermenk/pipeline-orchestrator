@@ -3,6 +3,7 @@ dags/**/*_parser.py
 pipelines/dags/projects/*/
 pipelines/projects/*/
 pipelines/projects/*.yaml
+pipelines/logs/*/
 *venv*
 secrets
 .evn
