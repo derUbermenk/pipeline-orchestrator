@@ -14,7 +14,7 @@ secrets=$(yq '
   .metadb.port |= from_yaml |
   .airflow.securityContexts.pod.runAsUser |= from_yaml |
   .airflow.securityContexts.pod.supplementalGroups[] |= from_yaml
-' secrets.values.tpl.yaml)
+' helm-chart/secrets.values.tpl.yaml)
 
 # One --set-file per private key in GIT_KEYS_DIR; the file name is the key name
 : "${GIT_KEYS_DIR:?set it to the folder holding the git keys}"
@@ -27,9 +27,10 @@ for f in "$GIT_KEYS_DIR"/*; do
 done
 (( ${#key_args[@]} )) || { echo "No keys found in $GIT_KEYS_DIR" >&2; exit 1; }
 
-helm upgrade --install airflow .helm-chart \
+# key_args holds one --set-file per git key (built by the loop above)
+helm upgrade --install airflow helm-chart \
+  --kube-context "${KUBE_CONTEXT:-kind-sera}" \
   --namespace airflow --create-namespace \
+  "${key_args[@]}" \
   "$@" \
-  -f - <<< "$secrets" \
-  # loop over git keys
-  --set-file
+  -f - <<< "$secrets"
