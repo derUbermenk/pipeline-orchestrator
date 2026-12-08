@@ -12,6 +12,7 @@ set +a
 secrets=$(yq '
   (.. | select(tag == "!!str")) |= envsubst(nu, ne) |
   .metadb.port |= from_yaml |
+  .airflow.securityContexts.pod.runAsUser |= from_yaml |
   .airflow.securityContexts.pod.supplementalGroups[] |= from_yaml
 ' secrets.values.tpl.yaml)
 

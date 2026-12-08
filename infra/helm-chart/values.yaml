@@ -17,11 +17,6 @@ gitKeys:
 
 # ---- everything below goes to the Airflow chart (prefix stripped) ----
 airflow:
-  securityContexts:
-    pod:
-      runAsUser: 50000
-      fsGroup: 0
-
   multiNamespaceMode: true
   airflowVersion: "3.3.2"
   defaultAirflowRepository: sera-airflow  # loaded with kind load docker-image
