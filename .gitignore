@@ -8,3 +8,4 @@ pipelines/logs/*/
 secrets
 .env
 **/secrets.values.yaml
+**/__pycache__/**
