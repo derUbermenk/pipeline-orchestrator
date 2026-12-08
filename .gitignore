@@ -5,7 +5,8 @@ pipelines/projects/*/
 pipelines/projects/*.yaml
 pipelines/logs/*/
 *venv*
-secrets
+**/secrets/*/
+!**/secrets/.gitkeep
 .env
 **/secrets.values.yaml
 **/__pycache__/**
