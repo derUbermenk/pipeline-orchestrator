@@ -1,0 +1,100 @@
+# ---- your own keys: read only by the wrapper's templates/ ----
+sera:
+  storage:
+    type: hostPath                        # hostPath (local kind) | efs (prod)
+    size: 5Gi                             # required by Kubernetes; EFS ignores it
+    pipelines:                            # shared volume holding dags/ and projects/
+      claimName: sera-pipelines
+      hostPath:  /pipelines           # path on the kind NODE (see kind extraMounts)
+      efsVolumeHandle: ""                 # prod: fs-xxxx or fs-xxxx::fsap-xxxx
+    logs:
+      claimName: sera-logs
+      hostPath: /pipelines/logs
+      efsVolumeHandle: ""
+
+gitKeys:
+  secretName: git-keys
+
+# ---- everything below goes to the Airflow chart (prefix stripped) ----
+airflow:
+  securityContexts:
+    pod:
+      runAsUser: 50000
+      fsGroup: 0
+
+  multiNamespaceMode: true
+  airflowVersion: "3.3.2"
+  defaultAirflowRepository: sera-airflow  # loaded with kind load docker-image
+  defaultAirflowTag: "3.3.2"
+  images:
+    airflow:
+      pullPolicy: IfNotPresent
+
+  executor: LocalExecutor
+  createUserJob:
+    enabled: false
+    serviceAccount:
+      create: false
+
+  # external metadata DB
+  postgresql:
+    enabled: false
+  data:
+    metadataSecretName: airflow-metadata
+  pgbouncer:
+    enabled: false                        # its config reads data.metadataConnection, not the Secret; enable later
+
+  # static secrets: the names only. The Secrets themselves come from the wrapper's
+  # templates, filled from secrets.values.yaml (kept out of git)
+  fernetKeySecretName: airflow-fernet
+  apiSecretKeySecretName: airflow-api-secret
+  jwtSecretName: airflow-jwt
+
+  # DAGs come from the shared pipelines volume, not git-sync
+  dags:
+    persistence:
+      enabled: true
+      existingClaim: sera-pipelines       # must match sera.storage.pipelines.claimName
+    mountPath: /pipeline-orchestrator     # volume root: dags/ and projects/ side by side
+    gitSync:
+      enabled: false
+
+  # task logs survive pod replacement
+  logs:
+    persistence:
+      enabled: true
+      existingClaim: sera-logs            # must match sera.storage.logs.claimName
+
+  config:
+    core:
+      dags_folder: /pipeline-orchestrator/dags   # only the dags/ subfolder, not the volume root
+      # SimpleAuthManager with predetermined passwords
+      auth_manager: airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager
+      simple_auth_manager_users: "admin:admin"
+      simple_auth_manager_passwords_file: /opt/airflow/auth/passwords.json
+
+  apiServer:
+    extraInitContainers:
+      - name: copy-simple-auth
+        image: sera-airflow:3.3.2
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "cp /secret/passwords.json /opt/airflow/auth/passwords.json"]
+        volumeMounts:
+          - name: simple-auth
+            mountPath: /secret
+            readOnly: true
+          - name: auth-writable
+            mountPath: /opt/airflow/auth
+    extraVolumes:
+      - name: simple-auth
+        secret:
+          secretName: airflow-simple-auth
+      - name: auth-writable
+        emptyDir: {}
+    extraVolumeMounts:
+      - name: auth-writable
+        mountPath: /opt/airflow/auth
+
+  webserver:
+    defaultUser:
+      enabled: false

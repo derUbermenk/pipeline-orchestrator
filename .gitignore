@@ -6,5 +6,5 @@ pipelines/projects/*.yaml
 pipelines/logs/*/
 *venv*
 secrets
-.evn
-**/secrets*.yaml
+.env
+**/secrets.values.yaml
