@@ -18,7 +18,7 @@ from kubernetes.client import models as k8s
 IMAGE = os.environ.get("PROJECT_SYNC_IMAGE", "project-sync:latest")
 CONFIG_LOCATION = os.environ.get("PROJECT_SYNC_CONFIG", "/projects/projects.yaml")
 AIRFLOW_UID = int(os.environ["AIRFLOW_UID"])  # same user as Airflow
-SHARED_GID = int(os.environ["SERA_SHARED_GID"])
+SHARED_GID = int(os.environ["SHARED_GID"])
 
 PIPELINES_PVC = "sera-pipelines"  # must match kubernetes-configs/storage
 GIT_KEYS_SECRET = "git-keys"
