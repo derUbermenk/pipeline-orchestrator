@@ -22,7 +22,7 @@ if kind get clusters 2>/dev/null | grep -qxF -- "$cluster"; then
   echo "Cluster $cluster already exists, skipping"
 else
   export PIPELINES_DIR
-  envsubst '${PIPELINES_DIR}' < kind-config.tpl.yaml \
+  envsubst '${PIPELINES_DIR}' < kind.config.yaml \
     | kind create cluster --name "$cluster" --config -
 fi
 
