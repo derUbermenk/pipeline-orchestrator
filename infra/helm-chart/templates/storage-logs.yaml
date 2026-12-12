@@ -1,0 +1,38 @@
+{{- /*
+Airflow task logs volume, in the release namespace only (only Airflow's own
+pods read and write it). Point the Airflow chart at it with
+  airflow.logs.persistence.enabled: true
+  airflow.logs.persistence.existingClaim: <sera.storage.logs.claimName>
+*/ -}}
+{{- $type := .Values.sera.storage.type }}
+{{- $size := .Values.sera.storage.size }}
+{{- $vol := .Values.sera.storage.logs }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $vol.claimName }}-{{ .Release.Namespace }}
+spec:
+  capacity:
+    storage: {{ $size }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: {{ .Release.Namespace }}
+    name: {{ $vol.claimName }}
+  {{- include "sera.pvSource" (dict "type" $type "vol" $vol) | nindent 2 }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $vol.claimName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: {{ $vol.claimName }}-{{ .Release.Namespace }}
+  resources:
+    requests:
+      storage: {{ $size }}

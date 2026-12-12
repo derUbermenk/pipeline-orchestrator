@@ -1,0 +1,11 @@
+apiVersion: v2
+name: pipeline-orchestrator-helm-chart
+description: Airflow deployment for the SERA pipeline orchestrator
+type: application
+version: 0.1.0
+appVersion: "3.3.2"
+
+dependencies:
+  - name: airflow
+    version: 1.22.0
+    repository: https://airflow.apache.org

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:13
+    container_name: ${METADB_HOST:?}        # stable DNS name on the kind network
+    environment:
+      POSTGRES_USER: ${METADB_USER:?}
+      POSTGRES_PASSWORD: ${METADB_PASSWORD:?}
+      POSTGRES_DB: ${METADB_DB:?}
+    ports:
+      - "${METADB_HOST_PORT:?}:5432"   # only for psql/DBeaver on your machine
+    volumes:
+      - ./data/airflowDB:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${METADB_USER}", "-d", "${METADB_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks: [default, kind]
+
+networks:
+  kind:
+    external: true
